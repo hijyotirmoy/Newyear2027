@@ -5,9 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A Gift for You — Happy New Year 2027</title>
   <meta name="description" content="Open your New Year 2027 gift box for fireworks, heartfelt wishes, and a spoken greeting." />
-  <meta property="og:title" content="A Gift for You — Happy New Year 2027" />
-  <meta property="og:description" content="Tap the gift box for champagne fireworks, heartfelt wishes, and a spoken New Year 2027 greeting." />
+  <meta property="og:title" content="A New Year 2027 Gift for You" />
+  <meta property="og:description" content="Your friend sent you a New Year surprise gift. Turn up your sound and tap to open it!" />
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="New Year 2027" />
+  <meta property="og:url" content="https://hijyotirmoy.github.io/Newyear2027/" />
+  <meta property="og:image" content="https://hijyotirmoy.github.io/Newyear2027/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://hijyotirmoy.github.io/Newyear2027/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A dark luxury gift box with a champagne-gold ribbon for New Year 2027" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="A New Year 2027 Gift for You" />
+  <meta name="twitter:description" content="Your friend sent you a New Year surprise gift. Turn up your sound and tap to open it!" />
+  <meta name="twitter:image" content="https://hijyotirmoy.github.io/Newyear2027/og-preview.jpg" />
   <meta name="theme-color" content="#0e0d0b" />
   <style>
     /* Standalone theme palette for public web browsers (GitHub Pages, Chrome, Safari) */
@@ -678,7 +690,56 @@
       align-items: center;
       gap: 0.55rem;
       cursor: pointer;
+      position: relative;
+      overflow: hidden;
       transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease;
+    }
+
+    .share-trigger::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        112deg,
+        transparent 18%,
+        rgba(246, 230, 189, 0.22) 50%,
+        transparent 82%
+      );
+      transform: translateX(-130%);
+      pointer-events: none;
+    }
+
+    body.unboxed .share-trigger {
+      animation: shareGiggle 3.8s ease-in-out 1.4s infinite;
+    }
+
+    body.unboxed .share-trigger::after {
+      animation: shareShimmer 3.8s ease-in-out 1.4s infinite;
+    }
+
+    body.unboxed .share-trigger:hover,
+    body.unboxed .share-trigger:focus-visible,
+    body.unboxed .share-trigger:active {
+      animation: none;
+    }
+
+    body.unboxed .share-trigger:hover::after,
+    body.unboxed .share-trigger:focus-visible::after {
+      animation: none;
+    }
+
+    @keyframes shareGiggle {
+      0%, 72%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      76% { transform: translateY(-2px) rotate(-2.4deg) scale(1.03); }
+      80% { transform: translateY(-1px) rotate(2.4deg) scale(1.035); }
+      84% { transform: translateY(-2px) rotate(-1.8deg) scale(1.025); }
+      88% { transform: translateY(0) rotate(1.3deg) scale(1.015); }
+      92% { transform: translateY(0) rotate(-0.6deg) scale(1); }
+    }
+
+    @keyframes shareShimmer {
+      0%, 66% { transform: translateX(-130%); }
+      92%, 100% { transform: translateX(130%); }
     }
 
     .share-trigger:hover {
@@ -1439,7 +1500,7 @@
           </svg>
         </div>
         <div class="share-meta">
-          <h2 class="share-title" id="share-modal-title">Happy New Year 2027</h2>
+          <h2 class="share-title" id="share-modal-title">A New Year 2027 Gift for You</h2>
           <p class="share-subtitle" id="share-status-text">Copied and ready to share</p>
         </div>
         <button id="share-close" class="close-btn" type="button" aria-label="Close share sheet">
@@ -2248,16 +2309,16 @@
       }
 
       function getSharePayload() {
-        const w = wishes[wishIndex];
         const href = window.location.href || "";
         const isWebUrl = isPublicWebUrl(href);
-        const message = `${w.title}\n${w.text}\n\nHappy New Year 2027!`;
+        const sender = (typeof fromParam !== "undefined" && fromParam) ? fromParam : "Your friend";
+        const message = `${sender} sent you a New Year 2027 surprise gift! Turn up your sound and open it to see what's inside:`;
         return {
           isWebUrl,
           url: isWebUrl ? href : "",
-          title: "Happy New Year 2027",
+          title: "A New Year 2027 Gift for You",
           message,
-          fullText: isWebUrl ? `${message}\n${href}` : message
+          fullText: isWebUrl ? `${message}\n${href}` : `${message}\nhttps://hijyotirmoy.github.io/Newyear2027/`
         };
       }
 
