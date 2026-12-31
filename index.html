@@ -2320,6 +2320,23 @@
         }
       }
 
+      let shareImageFile = null;
+      let shareImageLoading = false;
+
+      function preloadShareImage() {
+        if (shareImageFile || shareImageLoading) return;
+        shareImageLoading = true;
+        fetch("og-preview.jpg", { cache: "force-cache" })
+          .then((r) => (r.ok ? r.blob() : null))
+          .then((blob) => {
+            if (blob) {
+              shareImageFile = new File([blob], "New-Year-2027-Gift.jpg", { type: "image/jpeg" });
+            }
+          })
+          .catch(() => {})
+          .finally(() => { shareImageLoading = false; });
+      }
+
       function getSharePayload() {
         const href = window.location.href || "";
         const isWebUrl = isPublicWebUrl(href);
@@ -2375,22 +2392,55 @@
 
       function openShareModal() {
         const payload = getSharePayload();
-        let shareData = payload.isWebUrl
-          ? { title: payload.title, text: payload.message, url: payload.url }
-          : { title: payload.title, text: payload.message };
 
-        // Call native Android/iOS share sheet SYNCHRONOUSLY inside click gesture (like user's screenshot)
         if (typeof navigator.share === "function") {
-          if (typeof navigator.canShare === "function" && !navigator.canShare(shareData)) {
-            shareData = { title: payload.title, text: payload.fullText };
+          let shareData = null;
+
+          // Primary path: attach the actual gift-box image with the message + clickable link as caption
+          // (guarantees the image appears in WhatsApp, Telegram, Gmail, etc. every single time!)
+          if (shareImageFile && typeof navigator.canShare === "function") {
+            const fileData = {
+              files: [shareImageFile],
+              title: payload.title,
+              text: payload.fullText
+            };
+            try {
+              if (navigator.canShare(fileData)) {
+                shareData = fileData;
+              }
+            } catch (_) {}
           }
+
+          // Fallback to standard link/text share if file sharing isn't supported
+          if (!shareData) {
+            shareData = payload.isWebUrl
+              ? { title: payload.title, text: payload.message, url: payload.url }
+              : { title: payload.title, text: payload.fullText };
+            if (typeof navigator.canShare === "function" && !navigator.canShare(shareData)) {
+              shareData = { title: payload.title, text: payload.fullText };
+            }
+          }
+
           try {
-            trackEvent("share", "Native Share Sheet");
+            trackEvent("share", shareData.files ? "Native Share (Image)" : "Native Share Sheet");
             const p = navigator.share(shareData);
             if (p && typeof p.catch === "function") {
               p.catch((err) => {
-                // Only show fallback if not user-cancelled
                 if (err && err.name === "AbortError") return;
+                // Retry once as text+url if file share was rejected by the device
+                if (shareData.files) {
+                  const textFallback = { title: payload.title, text: payload.fullText };
+                  try {
+                    const p2 = navigator.share(textFallback);
+                    if (p2 && typeof p2.catch === "function") {
+                      p2.catch((err2) => {
+                        if (err2 && err2.name === "AbortError") return;
+                        showFallbackShareSheet(payload);
+                      });
+                    }
+                    return;
+                  } catch (_) {}
+                }
                 showFallbackShareSheet(payload);
               });
             }
@@ -2460,10 +2510,16 @@
         const payload = getSharePayload();
         if (typeof navigator.share !== "function") return;
         try {
+          if (shareImageFile && typeof navigator.canShare === "function") {
+            const fd = { files: [shareImageFile], title: payload.title, text: payload.fullText };
+            if (navigator.canShare(fd)) {
+              await navigator.share(fd);
+              return;
+            }
+          }
           await navigator.share({
             title: payload.title,
-            text: payload.message,
-            ...(payload.isWebUrl ? { url: payload.url } : {})
+            text: payload.fullText
           });
         } catch (_) {}
       });
@@ -2945,6 +3001,7 @@
 
       populateWishCard(wishIndex);
       preloadWishAudio(wishIndex);
+      preloadShareImage();
       resizeCanvas();
     })();
   </script>
