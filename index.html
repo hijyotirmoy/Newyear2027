@@ -932,6 +932,298 @@
       text-align: center;
     }
 
+
+    /* Discreet tap handling so rapid taps on year numeral never double-tap zoom on mobile */
+    .year-display {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Secret console modal (hidden unless triggered) */
+    .stats-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .stats-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .stats-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: min(86vh, 680px);
+      overflow-y: auto;
+      background: var(--modal-bg);
+      border: 1px solid var(--champagne-line);
+      border-radius: 20px;
+      padding: 1.25rem;
+      box-shadow: 0 28px 70px -18px rgba(0, 0, 0, 0.6);
+      transform: translateY(14px) scale(0.98);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      color: var(--foreground);
+    }
+
+    .stats-modal.open .stats-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .stats-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .stats-title {
+      font-family: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: var(--foreground);
+    }
+
+    .stats-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+      text-align: left;
+    }
+
+    .stats-field label {
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+
+    .stats-input {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--background) 85%, transparent);
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      padding: 0.6rem 0.85rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .stats-input:focus {
+      border-color: var(--champagne);
+    }
+
+    .stats-error {
+      min-height: 1.15rem;
+      font-size: 0.78rem;
+      color: #e57a73;
+      margin-bottom: 0.65rem;
+    }
+
+    .stats-submit {
+      width: 100%;
+      min-height: 46px;
+      border: none;
+      border-radius: 12px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .stats-submit:hover { background: var(--btn-bg-hover); }
+    .stats-submit:active { transform: scale(0.985); }
+
+    .stats-scope {
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted-foreground);
+      background: var(--champagne-soft);
+      border: 1px solid var(--champagne-line);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .stats-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .stats-kpi {
+      border: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 65%, transparent);
+      border-radius: 12px;
+      padding: 0.65rem 0.4rem;
+      text-align: center;
+    }
+
+    .stats-kpi-val {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--champagne-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stats-kpi-lbl {
+      font-size: 0.7rem;
+      color: var(--muted-foreground);
+      margin-top: 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stats-section {
+      margin-bottom: 0.95rem;
+      text-align: left;
+    }
+
+    .stats-section-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      margin-bottom: 0.45rem;
+    }
+
+    .stats-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .stats-bar-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.25rem 0.6rem;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+
+    .stats-bar-label {
+      color: var(--foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-bar-count {
+      color: var(--champagne-bright);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .stats-bar-track {
+      grid-column: span 2;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .stats-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--champagne);
+    }
+
+    .stats-log {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 200px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .stats-log-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      background: color-mix(in srgb, var(--background) 60%, transparent);
+    }
+
+    .stats-log-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+
+    .stats-log-time {
+      font-weight: 400;
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .stats-log-meta {
+      color: var(--muted-foreground);
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+
+    .stats-empty {
+      font-size: 0.78rem;
+      color: var(--muted-foreground);
+      padding: 0.4rem 0;
+    }
+
+    .stats-actions {
+      display: flex;
+      gap: 0.55rem;
+      margin-top: 0.9rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stats-btn-sec {
+      flex: 1;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--foreground);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .stats-btn-sec:hover {
+      border-color: var(--champagne-line);
+      background: var(--champagne-soft);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         transition-duration: 0.01ms !important;
@@ -1241,6 +1533,78 @@
       <p class="share-note" id="share-note">
         Choose where you'd like to share this New Year 2027 gift.
       </p>
+    </div>
+  </div>
+
+
+  <!-- Private panel (no visible link/hint on page) -->
+  <div id="k-panel" class="stats-modal" role="dialog" aria-modal="true" aria-labelledby="k-panel-title">
+    <div class="stats-card">
+      <div class="stats-head">
+        <h2 class="stats-title" id="k-panel-title">Sign in</h2>
+        <button id="k-close" class="close-btn" type="button" aria-label="Close panel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="k-login-form" autocomplete="off">
+        <div class="stats-field">
+          <label for="k-id">ID</label>
+          <input id="k-id" class="stats-input" type="text" inputmode="numeric" placeholder="Enter ID" required />
+        </div>
+        <div class="stats-field">
+          <label for="k-pw">Password</label>
+          <input id="k-pw" class="stats-input" type="password" placeholder="Enter password" required />
+        </div>
+        <div id="k-error" class="stats-error" role="alert"></div>
+        <button type="submit" class="stats-submit">Unlock</button>
+      </form>
+
+      <div id="k-dashboard" style="display:none">
+        <div class="stats-scope">
+          <strong>Local device log:</strong> GitHub Pages has no server database, so this shows activity recorded in <em>this</em> browser only. Connect a backend (e.g., Firestore) to collect shares across all friends' phones.
+        </div>
+
+        <div class="stats-kpi-grid">
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-opens">0</div><div class="stats-kpi-lbl">Unbox</div></div>
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-shares">0</div><div class="stats-kpi-lbl">Shares</div></div>
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-copies">0</div><div class="stats-kpi-lbl">Copies</div></div>
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-replays">0</div><div class="stats-kpi-lbl">Replays</div></div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-section-title">How / Where Shared</div>
+          <div class="stats-bars" id="k-bars-channel"></div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-section-title">Browsers</div>
+          <div class="stats-bars" id="k-bars-browser"></div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-section-title">Device & OS</div>
+          <div class="stats-bars" id="k-bars-device"></div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-section-title">Referrer / Sender (?from=)</div>
+          <div class="stats-bars" id="k-bars-source"></div>
+        </div>
+
+        <div class="stats-section">
+          <div class="stats-section-title">Recent Activity</div>
+          <div class="stats-log" id="k-log-list"></div>
+        </div>
+
+        <div class="stats-actions">
+          <button id="k-export" class="stats-btn-sec" type="button">Export JSON</button>
+          <button id="k-clear" class="stats-btn-sec" type="button">Clear log</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1769,6 +2133,7 @@
         opening = true;
         clearOpenTimers();
         populateWishCard(wishIndex);
+        trackEvent("unbox", `Wish #${wishIndex + 1}`);
 
         ensureAudioContext();
         playChime();
@@ -1948,6 +2313,7 @@
             shareData = { title: payload.title, text: payload.fullText };
           }
           try {
+            trackEvent("share", "Native Share Sheet");
             const p = navigator.share(shareData);
             if (p && typeof p.catch === "function") {
               p.catch((err) => {
@@ -1963,6 +2329,7 @@
         }
 
         // Fallback to native-style bottom share sheet when OS share API isn't supported
+        trackEvent("share", "Share Sheet Opened");
         showFallbackShareSheet(payload);
       }
 
@@ -1981,12 +2348,14 @@
           stopSpeaking();
           return;
         }
+        trackEvent("replay", `Wish #${wishIndex + 1}`);
         speakWish(wishIndex, 0, true);
       });
 
       copyButton.addEventListener("click", async () => {
         const w = wishes[wishIndex];
         const ok = await copyText(`${w.title}\n\n${w.text}`);
+        if (ok) trackEvent("copy", "Wish text");
         copyLabel.textContent = ok ? "Copied" : "Failed";
         setTimeout(() => { copyLabel.textContent = "Copy"; }, 1800);
       });
@@ -2005,6 +2374,7 @@
       shareCopyLink.addEventListener("click", async () => {
         const payload = getSharePayload();
         const ok = await copyText(payload.isWebUrl ? payload.url : payload.message);
+        if (ok) trackEvent("copy", payload.isWebUrl ? "Share link" : "Share wish");
         shareCopyLinkLabel.textContent = ok ? "Copied!" : "Failed";
         shareStatusText.textContent = ok
           ? (payload.isWebUrl ? "Website link copied!" : "New Year wish copied!")
@@ -2041,6 +2411,345 @@
       window.addEventListener("themechange", () => {
         const pal = getPalette();
         rockets.forEach((r) => { r.color = pal.sparks[0]; });
+      });
+
+
+      // ======================================================
+      // Personalization via ?from=Name & local event analytics
+      // ======================================================
+      const urlParams = new URLSearchParams(window.location.search || "");
+      const fromParam = (urlParams.get("from") || "").trim().slice(0, 40);
+      const refParam = (urlParams.get("ref") || urlParams.get("utm_source") || "").trim().slice(0, 40);
+      const eyebrowEl = document.getElementById("eyebrow");
+      if (fromParam && eyebrowEl) {
+        eyebrowEl.textContent = `A Wish from ${fromParam}`;
+      }
+
+      const LOG_KEY = "ny2027_evt_log_v1";
+      let cachedBrave = false;
+      if (navigator.brave && typeof navigator.brave.isBrave === "function") {
+        navigator.brave.isBrave().then((res) => { cachedBrave = Boolean(res); }).catch(() => {});
+      }
+
+      function detectEnv() {
+        const ua = navigator.userAgent || "";
+        let browser = "Other";
+        if (cachedBrave) browser = "Brave";
+        else if (/EdgA?|Edge\//i.test(ua)) browser = "Edge";
+        else if (/SamsungBrowser/i.test(ua)) browser = "Samsung Internet";
+        else if (/OPR\/|Opera/i.test(ua)) browser = "Opera";
+        else if (/Instagram/i.test(ua)) browser = "Instagram In-App";
+        else if (/FBAN|FBAV/i.test(ua)) browser = "Facebook In-App";
+        else if (/WhatsApp/i.test(ua)) browser = "WhatsApp In-App";
+        else if (/Telegram/i.test(ua)) browser = "Telegram In-App";
+        else if (/Firefox|FxiOS/i.test(ua)) browser = "Firefox";
+        else if (/Chrome|CriOS/i.test(ua)) browser = "Chrome";
+        else if (/Safari/i.test(ua)) browser = "Safari";
+
+        let os = "Other OS";
+        if (/Android/i.test(ua)) os = "Android";
+        else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS";
+        else if (/Windows/i.test(ua)) os = "Windows";
+        else if (/Mac OS X|Macintosh/i.test(ua)) os = "macOS";
+        else if (/CrOS/i.test(ua)) os = "ChromeOS";
+        else if (/Linux/i.test(ua)) os = "Linux";
+
+        let device = "Desktop";
+        if (/iPad|Tablet/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) device = "Tablet";
+        else if (/Mobi|Android|iPhone|iPod/i.test(ua)) device = "Mobile";
+
+        let source = "Direct";
+        if (refParam) {
+          source = refParam;
+        } else if (document.referrer) {
+          try {
+            source = new URL(document.referrer).hostname.replace(/^www\./, "") || "Direct";
+          } catch (_) {
+            source = "Website";
+          }
+        }
+
+        return {
+          browser,
+          os,
+          device,
+          screen: `${window.screen.width}x${window.screen.height}`,
+          lang: navigator.language || "",
+          tz: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) { return ""; } })(),
+          source,
+          from: fromParam || "Anonymous / none"
+        };
+      }
+
+      function readLog() {
+        try {
+          const raw = localStorage.getItem(LOG_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeLog(arr) {
+        try {
+          localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(-300)));
+        } catch (_) {}
+      }
+
+      function trackEvent(type, detail = "") {
+        const env = detectEnv();
+        const entry = {
+          ts: Date.now(),
+          type,
+          detail,
+          wish: wishIndex + 1,
+          ...env
+        };
+        const arr = readLog();
+        arr.push(entry);
+        writeLog(arr);
+      }
+
+      // Record page visit silently
+      trackEvent("visit", window.location.pathname || "/");
+
+      // Minimal SHA-256 helper (uses Web Crypto on HTTPS, compact fallback on file://)
+      async function sha256Hex(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(str);
+          const digest = await window.crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        // Pure-JS SHA-256 fallback for non-HTTPS file previews
+        const rr = (n, x) => (x >>> n) | (x << (32 - n));
+        const bytes = Array.from(unescape(encodeURIComponent(str))).map((c) => c.charCodeAt(0));
+        const l = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) bytes.push(0);
+        for (let i = 7; i >= 0; i--) bytes.push((l / Math.pow(2, i * 8)) & 0xff);
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const W = new Array(64);
+        for (let i = 0; i < bytes.length; i += 64) {
+          for (let t = 0; t < 16; t++) W[t] = (bytes[i+t*4]<<24)|(bytes[i+t*4+1]<<16)|(bytes[i+t*4+2]<<8)|bytes[i+t*4+3];
+          for (let t = 16; t < 64; t++) {
+            const s0 = rr(7,W[t-15])^rr(18,W[t-15])^(W[t-15]>>>3);
+            const s1 = rr(17,W[t-2])^rr(19,W[t-2])^(W[t-2]>>>10);
+            W[t] = (W[t-16]+s0+W[t-7]+s1)>>>0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let t = 0; t < 64; t++) {
+            const S1 = rr(6,e)^rr(11,e)^rr(25,e), ch = (e&f)^(~e&g);
+            const T1 = (h+S1+ch+K[t]+W[t])>>>0;
+            const S0 = rr(2,a)^rr(13,a)^rr(22,a), maj = (a&b)^(a&c)^(b&c);
+            const T2 = (S0+maj)>>>0;
+            h=g; g=f; f=e; e=(d+T1)>>>0; d=c; c=b; b=a; a=(T1+T2)>>>0;
+          }
+          H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx])>>>0);
+        }
+        return H.map((v) => v.toString(16).padStart(8, "0")).join("");
+      }
+
+      // 7-tap trigger on 2027 display
+      const kPanel = document.getElementById("k-panel");
+      const kPanelTitle = document.getElementById("k-panel-title");
+      const kClose = document.getElementById("k-close");
+      const kLoginForm = document.getElementById("k-login-form");
+      const kId = document.getElementById("k-id");
+      const kPw = document.getElementById("k-pw");
+      const kError = document.getElementById("k-error");
+      const kDashboard = document.getElementById("k-dashboard");
+      const kExport = document.getElementById("k-export");
+      const kClear = document.getElementById("k-clear");
+
+      const H_A = "5313e5bf17148de844ff74be3663d47c6e361ca469b30a36337701233c89a15e";
+      const H_B = "fcc6ab1578b9b5281530b398368e2164dfcacc70bfbcd32326908eac6d8626ff";
+      let tapCount = 0;
+      let tapTimer = null;
+
+      function openSecretPanel() {
+        kPanelTitle.textContent = "Sign in";
+        kLoginForm.style.display = "block";
+        kDashboard.style.display = "none";
+        kError.textContent = "";
+        kId.value = "";
+        kPw.value = "";
+        kPanel.classList.add("open");
+        setTimeout(() => { try { kId.focus(); } catch (_) {} }, 120);
+      }
+
+      function closeSecretPanel() {
+        kPanel.classList.remove("open");
+        kId.value = "";
+        kPw.value = "";
+        kError.textContent = "";
+      }
+
+      function renderBars(containerId, countsMap) {
+        const el = document.getElementById(containerId);
+        const entries = Object.entries(countsMap).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) {
+          el.innerHTML = '<div class="stats-empty">No events recorded yet.</div>';
+          return;
+        }
+        const max = Math.max(...entries.map((e) => e[1]));
+        el.innerHTML = "";
+        for (const [label, count] of entries.slice(0, 8)) {
+          const pct = Math.max(6, Math.round((count / max) * 100));
+          const row = document.createElement("div");
+          row.className = "stats-bar-row";
+          const lbl = document.createElement("span");
+          lbl.className = "stats-bar-label";
+          lbl.textContent = label;
+          const cnt = document.createElement("span");
+          cnt.className = "stats-bar-count";
+          cnt.textContent = String(count);
+          const track = document.createElement("div");
+          track.className = "stats-bar-track";
+          const fill = document.createElement("div");
+          fill.className = "stats-bar-fill";
+          fill.style.width = pct + "%";
+          track.appendChild(fill);
+          row.append(lbl, cnt, track);
+          el.appendChild(row);
+        }
+      }
+
+      function renderDashboard() {
+        const log = readLog();
+        const inc = (obj, k) => { const key = k || "Unknown"; obj[key] = (obj[key] || 0) + 1; };
+        let opens = 0, shares = 0, copies = 0, replays = 0;
+        const channels = {}, browsers = {}, devices = {}, sources = {};
+
+        for (const e of log) {
+          if (e.type === "unbox") opens++;
+          else if (e.type === "share") { shares++; inc(channels, e.detail || "Share"); }
+          else if (e.type === "copy") { copies++; inc(channels, e.detail ? `Copy (${e.detail})` : "Copy"); }
+          else if (e.type === "replay") replays++;
+          inc(browsers, e.browser);
+          inc(devices, `${e.os} · ${e.device}`);
+          inc(sources, e.from && e.from !== "Anonymous / none" ? `From: ${e.from}` : e.source);
+        }
+
+        document.getElementById("k-kpi-opens").textContent = String(opens);
+        document.getElementById("k-kpi-shares").textContent = String(shares);
+        document.getElementById("k-kpi-copies").textContent = String(copies);
+        document.getElementById("k-kpi-replays").textContent = String(replays);
+
+        renderBars("k-bars-channel", channels);
+        renderBars("k-bars-browser", browsers);
+        renderBars("k-bars-device", devices);
+        renderBars("k-bars-source", sources);
+
+        const list = document.getElementById("k-log-list");
+        list.innerHTML = "";
+        if (!log.length) {
+          list.innerHTML = '<div class="stats-empty">No activity yet.</div>';
+          return;
+        }
+        for (const e of log.slice(-30).reverse()) {
+          const item = document.createElement("div");
+          item.className = "stats-log-item";
+          const top = document.createElement("div");
+          top.className = "stats-log-top";
+          const name = document.createElement("span");
+          name.textContent = e.detail ? `${e.type} · ${e.detail}` : e.type;
+          const time = document.createElement("span");
+          time.className = "stats-log-time";
+          try { time.textContent = new Date(e.ts).toLocaleString(); } catch (_) { time.textContent = ""; }
+          top.append(name, time);
+          const meta = document.createElement("div");
+          meta.className = "stats-log-meta";
+          meta.textContent = `${e.browser} · ${e.os} (${e.device}, ${e.screen}) · Source: ${e.source} · From: ${e.from} · Wish #${e.wish}`;
+          item.append(top, meta);
+          list.appendChild(item);
+        }
+      }
+
+      yearDisplay.addEventListener("click", (e) => {
+        e.stopPropagation();
+        tapCount++;
+        if (tapTimer) clearTimeout(tapTimer);
+        if (tapCount >= 7) {
+          tapCount = 0;
+          tapTimer = null;
+          openSecretPanel();
+          return;
+        }
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+          tapTimer = null;
+        }, 1800);
+      });
+
+      kClose.addEventListener("click", closeSecretPanel);
+      kPanel.addEventListener("click", (e) => {
+        if (e.target === kPanel) closeSecretPanel();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && kPanel.classList.contains("open")) closeSecretPanel();
+      });
+
+      kLoginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        kError.textContent = "";
+        const [a, b] = await Promise.all([sha256Hex(kId.value.trim()), sha256Hex(kPw.value)]);
+        if (a === H_A && b === H_B) {
+          kPanelTitle.textContent = "Activity Insights";
+          kLoginForm.style.display = "none";
+          kDashboard.style.display = "block";
+          renderDashboard();
+        } else {
+          kError.textContent = "Invalid ID or password.";
+          kPw.value = "";
+        }
+      });
+
+      kExport.addEventListener("click", () => {
+        const data = JSON.stringify(readLog(), null, 2);
+        const blob = new Blob([data], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "newyear2027-activity.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      let clearArmed = false;
+      kClear.addEventListener("click", () => {
+        if (!clearArmed) {
+          clearArmed = true;
+          kClear.textContent = "Tap again to clear";
+          setTimeout(() => { clearArmed = false; kClear.textContent = "Clear log"; }, 2600);
+          return;
+        }
+        clearArmed = false;
+        kClear.textContent = "Clear log";
+        writeLog([]);
+        renderDashboard();
+      });
+
+      [
+        ["share-whatsapp", "WhatsApp"],
+        ["share-telegram", "Telegram"],
+        ["share-gmail", "Gmail"],
+        ["share-messages", "Messages"],
+        ["share-x", "X"],
+        ["share-facebook", "Facebook"]
+      ].forEach(([id, label]) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => trackEvent("share", label));
       });
 
       populateWishCard(wishIndex);
