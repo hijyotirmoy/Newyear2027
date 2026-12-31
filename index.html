@@ -6,7 +6,7 @@
   <title>A Gift for You — Happy New Year 2027</title>
   <meta name="description" content="Open your New Year 2027 gift box for fireworks, heartfelt wishes, and a spoken greeting." />
   <meta property="og:title" content="A New Year 2027 Gift for You" />
-  <meta property="og:description" content="Your friend sent you a New Year surprise gift. Turn up your sound and tap to open it!" />
+  <meta property="og:description" content="Here's your New Year gift from me — tap to open!" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="New Year 2027" />
   <meta property="og:url" content="https://nw2027.vercel.app/" />
@@ -19,7 +19,7 @@
   <link rel="image_src" href="https://nw2027.vercel.app/og-preview.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="A New Year 2027 Gift for You" />
-  <meta name="twitter:description" content="Your friend sent you a New Year surprise gift. Turn up your sound and tap to open it!" />
+  <meta name="twitter:description" content="Here's your New Year gift from me — tap to open!" />
   <meta name="twitter:image" content="https://nw2027.vercel.app/og-preview.jpg" />
   <meta name="theme-color" content="#0e0d0b" />
   <style>
@@ -2323,8 +2323,7 @@
       function getSharePayload() {
         const href = window.location.href || "";
         const isWebUrl = isPublicWebUrl(href);
-        const sender = (typeof fromParam !== "undefined" && fromParam) ? fromParam : "Your friend";
-        const message = `${sender} sent you a New Year 2027 surprise gift! Turn up your sound and open it to see what's inside:`;
+        const message = (typeof fromParam !== "undefined" && fromParam) ? `Here's your New Year gift from ${fromParam}` : `Here's your New Year gift from me`;
         return {
           isWebUrl,
           url: isWebUrl ? href : "",
