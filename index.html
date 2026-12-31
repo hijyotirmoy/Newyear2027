@@ -387,7 +387,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: clamp(1rem, 4vh, 2.75rem) clamp(1.25rem, 5vw, 2.5rem) clamp(1.5rem, 5vh, 3rem);
+      padding: clamp(0.9rem, 3.2vh, 2.4rem) clamp(1.25rem, 5vw, 2.5rem) clamp(0.75rem, 2.4vh, 1.5rem);
       max-width: 720px;
       width: 100%;
       margin: 0 auto;
@@ -659,7 +659,7 @@
     .footer {
       display: flex;
       justify-content: center;
-      padding: 0.75rem 1.25rem 2rem;
+      padding: 0.35rem 1.25rem calc(clamp(3.75rem, 9vh, 5.25rem) + env(safe-area-inset-bottom, 0px));
     }
 
     .share-trigger {
@@ -1315,7 +1315,40 @@
       let dpr = 1;
       let unboxed = false;
       let opening = false;
-      let wishIndex = 0;
+      let wishBag = [];
+      let lastShownWish = -1;
+      try {
+        const stored = parseInt(localStorage.getItem("ny2027_last_wish") || "-1", 10);
+        if (!Number.isNaN(stored) && stored >= 0 && stored < wishes.length) {
+          lastShownWish = stored;
+        }
+      } catch (_) {}
+
+      function refillWishBag() {
+        const indices = wishes.map((_, i) => i);
+        // Fisher-Yates shuffle
+        for (let i = indices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        // Guarantee next wish popped from the end is never identical to the last shown wish
+        if (indices.length > 1 && indices[indices.length - 1] === lastShownWish) {
+          [indices[indices.length - 1], indices[0]] = [indices[0], indices[indices.length - 1]];
+        }
+        wishBag = indices;
+      }
+
+      function pickNextWishIndex() {
+        if (!wishBag.length) refillWishBag();
+        const next = wishBag.pop();
+        lastShownWish = next;
+        try {
+          localStorage.setItem("ny2027_last_wish", String(next));
+        } catch (_) {}
+        return next;
+      }
+
+      let wishIndex = pickNextWishIndex();
       let soundEnabled = true;
       let audioCtx = null;
       let rafId = null;
@@ -1779,8 +1812,8 @@
         confetti.length = 0;
         ctx.clearRect(0, 0, width, height);
 
-        // Advance to the next wish behind the scenes for the next unboxing
-        wishIndex = (wishIndex + 1) % wishes.length;
+        // Pick a fresh different wish (no repeat until all wishes are seen)
+        wishIndex = pickNextWishIndex();
 
         unboxed = false;
         opening = false;
@@ -1889,15 +1922,14 @@
         shareNative.style.display = typeof navigator.share === "function" ? "flex" : "none";
       }
 
-      async function showFallbackShareSheet(payload) {
+      function showFallbackShareSheet(payload) {
         populateShareLinks(payload);
-        const copied = await copyText(payload.isWebUrl ? payload.url : payload.message);
         if (payload.isWebUrl) {
-          shareStatusText.textContent = copied ? "Website link copied!" : "Ready to share link";
+          shareStatusText.textContent = "Ready to share link";
           shareCopyLinkLabel.textContent = "Copy link";
           shareNote.textContent = "Choose an app above to send this New Year 2027 gift.";
         } else {
-          shareStatusText.textContent = copied ? "New Year wish copied!" : "Ready to share wish";
+          shareStatusText.textContent = "Ready to share wish";
           shareCopyLinkLabel.textContent = "Copy wish";
           shareNote.textContent = "Device share sheet opens automatically in Chrome or Safari once hosted online.";
         }
@@ -1924,8 +1956,6 @@
                 showFallbackShareSheet(payload);
               });
             }
-            // Quietly copy link/wish in parallel after invoking native share sheet
-            copyText(payload.isWebUrl ? payload.url : payload.message);
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
@@ -2013,6 +2043,7 @@
         rockets.forEach((r) => { r.color = pal.sparks[0]; });
       });
 
+      populateWishCard(wishIndex);
       resizeCanvas();
     })();
   </script>
