@@ -1626,15 +1626,15 @@
       </form>
 
       <div id="k-dashboard" style="display:none">
-        <div class="stats-scope">
-          <strong>Local device log:</strong> GitHub Pages has no server database, so this shows activity recorded in <em>this</em> browser only. Connect a backend (e.g., Firestore) to collect shares across all friends' phones.
+        <div class="stats-scope" id="k-scope">
+          Connecting to Firebase Firestore (<code>callq-3a0b1</code>)…
         </div>
 
         <div class="stats-kpi-grid">
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-visits">0</div><div class="stats-kpi-lbl">Visits</div></div>
+          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-unique">0</div><div class="stats-kpi-lbl">Unique</div></div>
           <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-opens">0</div><div class="stats-kpi-lbl">Unbox</div></div>
           <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-shares">0</div><div class="stats-kpi-lbl">Shares</div></div>
-          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-copies">0</div><div class="stats-kpi-lbl">Copies</div></div>
-          <div class="stats-kpi"><div class="stats-kpi-val" id="k-kpi-replays">0</div><div class="stats-kpi-lbl">Replays</div></div>
         </div>
 
         <div class="stats-section">
@@ -1663,8 +1663,9 @@
         </div>
 
         <div class="stats-actions">
-          <button id="k-export" class="stats-btn-sec" type="button">Export JSON</button>
-          <button id="k-clear" class="stats-btn-sec" type="button">Clear log</button>
+          <button id="k-refresh" class="stats-btn-sec" type="button">Refresh</button>
+          <button id="k-export" class="stats-btn-sec" type="button">Export</button>
+          <button id="k-clear" class="stats-btn-sec" type="button">Clear</button>
         </div>
       </div>
     </div>
@@ -2497,11 +2498,37 @@
         eyebrowEl.textContent = `A Wish from ${fromParam}`;
       }
 
-      const LOG_KEY = "ny2027_evt_log_v1";
+      // Firebase Firestore REST configuration (stores events in cloud, NOT localStorage)
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyA4SPjyC9fR0zI_ipkRULID-acfUE0x_IY",
+        authDomain: "callq-3a0b1.firebaseapp.com",
+        projectId: "callq-3a0b1",
+        storageBucket: "callq-3a0b1.firebasestorage.app",
+        messagingSenderId: "125847524685",
+        appId: "1:125847524685:web:cf8583445543f5a2131304",
+        measurementId: "G-QRG30STX34"
+      };
+      const FS_COLLECTION = "newyear2027_events";
+      const FS_BASE = `https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents`;
+      let latestCloudEvents = [];
       let cachedBrave = false;
       if (navigator.brave && typeof navigator.brave.isBrave === "function") {
         navigator.brave.isBrave().then((res) => { cachedBrave = Boolean(res); }).catch(() => {});
       }
+
+      function getVisitorId() {
+        try {
+          let id = localStorage.getItem("ny2027_vid");
+          if (!id) {
+            id = "v_" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+            localStorage.setItem("ny2027_vid", id);
+          }
+          return id;
+        } catch (_) {
+          return "v_anon";
+        }
+      }
+      const visitorId = getVisitorId();
 
       function detectEnv() {
         const ua = navigator.userAgent || "";
@@ -2553,20 +2580,43 @@
         };
       }
 
-      function readLog() {
-        try {
-          const raw = localStorage.getItem(LOG_KEY);
-          const arr = raw ? JSON.parse(raw) : [];
-          return Array.isArray(arr) ? arr : [];
-        } catch (_) {
-          return [];
+      function toFsFields(obj) {
+        const fields = {};
+        for (const [k, v] of Object.entries(obj)) {
+          if (typeof v === "number" && Number.isFinite(v)) {
+            fields[k] = { integerValue: String(Math.round(v)) };
+          } else {
+            fields[k] = { stringValue: String(v ?? "") };
+          }
         }
+        return fields;
       }
 
-      function writeLog(arr) {
-        try {
-          localStorage.setItem(LOG_KEY, JSON.stringify(arr.slice(-300)));
-        } catch (_) {}
+      function fromFsDoc(doc) {
+        const f = doc.fields || {};
+        const val = (x) => {
+          if (!x) return "";
+          if (x.integerValue !== undefined) return Number(x.integerValue);
+          if (x.doubleValue !== undefined) return Number(x.doubleValue);
+          if (x.stringValue !== undefined) return x.stringValue;
+          return "";
+        };
+        return {
+          _name: doc.name || "",
+          ts: val(f.ts) || 0,
+          type: val(f.type) || "unknown",
+          detail: val(f.detail) || "",
+          wish: val(f.wish) || 1,
+          vid: val(f.vid) || "",
+          browser: val(f.browser) || "Other",
+          os: val(f.os) || "Other OS",
+          device: val(f.device) || "Desktop",
+          screen: val(f.screen) || "",
+          lang: val(f.lang) || "",
+          tz: val(f.tz) || "",
+          source: val(f.source) || "Direct",
+          from: val(f.from) || "Anonymous / none"
+        };
       }
 
       function trackEvent(type, detail = "") {
@@ -2576,14 +2626,54 @@
           type,
           detail,
           wish: wishIndex + 1,
+          vid: visitorId,
           ...env
         };
-        const arr = readLog();
-        arr.push(entry);
-        writeLog(arr);
+        fetch(`${FS_BASE}/${FS_COLLECTION}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fields: toFsFields(entry) }),
+          keepalive: true
+        }).catch(() => {});
       }
 
-      // Record page visit silently
+      async function fetchCloudEvents() {
+        const resp = await fetch(`${FS_BASE}:runQuery?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: FS_COLLECTION }],
+              orderBy: [{ field: { fieldPath: "ts" }, direction: "DESCENDING" }],
+              limit: 300
+            }
+          })
+        });
+        if (!resp.ok) {
+          let errMsg = `HTTP ${resp.status}`;
+          try {
+            const ej = await resp.json();
+            if (ej && ej.error && ej.error.message) errMsg = `${resp.status}: ${ej.error.message}`;
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+        const rows = await resp.json();
+        return rows.filter((r) => r && r.document).map((r) => fromFsDoc(r.document));
+      }
+
+      async function clearCloudEvents() {
+        const docs = latestCloudEvents.filter((e) => e._name);
+        await Promise.all(
+          docs.map((e) =>
+            fetch(`https://firestore.googleapis.com/v1/${e._name}?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`, {
+              method: "DELETE"
+            }).catch(() => {})
+          )
+        );
+        latestCloudEvents = [];
+      }
+
+      // Record page visit in Firebase Firestore
       trackEvent("visit", window.location.pathname || "/");
 
       // Minimal SHA-256 helper (uses Web Crypto on HTTPS, compact fallback on file://)
@@ -2697,39 +2787,63 @@
         }
       }
 
-      function renderDashboard() {
-        const log = readLog();
+      async function renderDashboard() {
+        const scopeEl = document.getElementById("k-scope");
+        const list = document.getElementById("k-log-list");
+        scopeEl.innerHTML = "Loading live data from Firebase Firestore (<code>callq-3a0b1</code>)…";
+
+        let log = [];
+        try {
+          log = await fetchCloudEvents();
+          latestCloudEvents = log;
+          scopeEl.innerHTML = `<strong>Firebase live:</strong> Showing <strong>${log.length}</strong> recent event${log.length === 1 ? "" : "s"} from <code>${FS_COLLECTION}</code> across all devices.`;
+        } catch (err) {
+          latestCloudEvents = [];
+          const msg = (err && err.message) ? err.message : "Could not load Firestore";
+          scopeEl.innerHTML = `<strong>Firestore error:</strong> ${msg}. Update Firestore Security Rules for <code>${FS_COLLECTION}</code> in Firebase Console.`;
+          list.innerHTML = '<div class="stats-empty">Waiting for Firestore read permission.</div>';
+          ["k-kpi-visits", "k-kpi-unique", "k-kpi-opens", "k-kpi-shares"].forEach((id) => {
+            document.getElementById(id).textContent = "—";
+          });
+          ["k-bars-channel", "k-bars-browser", "k-bars-device", "k-bars-source"].forEach((id) => {
+            document.getElementById(id).innerHTML = '<div class="stats-empty">No data loaded.</div>';
+          });
+          return;
+        }
+
         const inc = (obj, k) => { const key = k || "Unknown"; obj[key] = (obj[key] || 0) + 1; };
-        let opens = 0, shares = 0, copies = 0, replays = 0;
+        let visits = 0, opens = 0, shares = 0;
+        const uniqueVids = new Set();
         const channels = {}, browsers = {}, devices = {}, sources = {};
 
         for (const e of log) {
-          if (e.type === "unbox") opens++;
+          if (e.vid) uniqueVids.add(e.vid);
+          if (e.type === "visit") visits++;
+          else if (e.type === "unbox") opens++;
           else if (e.type === "share") { shares++; inc(channels, e.detail || "Share"); }
-          else if (e.type === "copy") { copies++; inc(channels, e.detail ? `Copy (${e.detail})` : "Copy"); }
-          else if (e.type === "replay") replays++;
+          else if (e.type === "copy") { inc(channels, e.detail ? `Copy (${e.detail})` : "Copy"); }
+          else if (e.type === "replay") { inc(channels, "Voice Replay"); }
           inc(browsers, e.browser);
           inc(devices, `${e.os} · ${e.device}`);
           inc(sources, e.from && e.from !== "Anonymous / none" ? `From: ${e.from}` : e.source);
         }
 
+        document.getElementById("k-kpi-visits").textContent = String(visits);
+        document.getElementById("k-kpi-unique").textContent = String(uniqueVids.size);
         document.getElementById("k-kpi-opens").textContent = String(opens);
         document.getElementById("k-kpi-shares").textContent = String(shares);
-        document.getElementById("k-kpi-copies").textContent = String(copies);
-        document.getElementById("k-kpi-replays").textContent = String(replays);
 
         renderBars("k-bars-channel", channels);
         renderBars("k-bars-browser", browsers);
         renderBars("k-bars-device", devices);
         renderBars("k-bars-source", sources);
 
-        const list = document.getElementById("k-log-list");
         list.innerHTML = "";
         if (!log.length) {
-          list.innerHTML = '<div class="stats-empty">No activity yet.</div>';
+          list.innerHTML = '<div class="stats-empty">No events in Firestore yet.</div>';
           return;
         }
-        for (const e of log.slice(-30).reverse()) {
+        for (const e of log.slice(0, 40)) {
           const item = document.createElement("div");
           item.className = "stats-log-item";
           const top = document.createElement("div");
@@ -2787,28 +2901,34 @@
         }
       });
 
+      const kRefresh = document.getElementById("k-refresh");
+      kRefresh.addEventListener("click", () => {
+        renderDashboard();
+      });
+
       kExport.addEventListener("click", () => {
-        const data = JSON.stringify(readLog(), null, 2);
+        const data = JSON.stringify(latestCloudEvents.map(({ _name, ...rest }) => rest), null, 2);
         const blob = new Blob([data], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "newyear2027-activity.json";
+        a.download = "newyear2027-firebase-activity.json";
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       let clearArmed = false;
-      kClear.addEventListener("click", () => {
+      kClear.addEventListener("click", async () => {
         if (!clearArmed) {
           clearArmed = true;
-          kClear.textContent = "Tap again to clear";
-          setTimeout(() => { clearArmed = false; kClear.textContent = "Clear log"; }, 2600);
+          kClear.textContent = "Tap again";
+          setTimeout(() => { clearArmed = false; kClear.textContent = "Clear"; }, 2600);
           return;
         }
         clearArmed = false;
-        kClear.textContent = "Clear log";
-        writeLog([]);
+        kClear.textContent = "Clearing…";
+        await clearCloudEvents();
+        kClear.textContent = "Clear";
         renderDashboard();
       });
 
